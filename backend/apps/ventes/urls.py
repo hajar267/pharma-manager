@@ -1,3 +1,14 @@
-"""URL configuration for the Ventes app."""
+"""
+URL configuration for the Ventes app.
 
-# URLs will be implemented in commit 11 (GREEN phase)
+Registers the VenteViewSet with a DRF DefaultRouter.
+"""
+
+from rest_framework.routers import DefaultRouter
+
+from apps.ventes.views import VenteViewSet
+
+router = DefaultRouter()
+router.register(r'ventes', VenteViewSet, basename='vente')
+
+urlpatterns = router.urls

@@ -12,4 +12,5 @@ urlpatterns = [
     # API v1 endpoints
     path('api/v1/', include('apps.categories.urls')),
     path('api/v1/', include('apps.medicaments.urls')),
+    path('api/v1/', include('apps.ventes.urls')),
 ]
