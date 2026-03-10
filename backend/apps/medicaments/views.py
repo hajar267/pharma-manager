@@ -6,6 +6,7 @@ with soft delete behavior on destroy.
 """
 
 from django.db.models import F
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -46,6 +47,15 @@ class MedicamentViewSet(viewsets.ModelViewSet):
         instance.save(update_fields=['est_actif'])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @extend_schema(
+        summary='Alertes de stock bas',
+        description=(
+            'Retourne la liste des médicaments actifs dont le stock_actuel '
+            'est inférieur ou égal au stock_minimum (seuil de réapprovisionnement).'
+        ),
+        responses={200: MedicamentSerializer(many=True)},
+        tags=['Médicaments'],
+    )
     @action(detail=False, methods=['get'], url_path='alertes')
     def alertes(self, request):
         """

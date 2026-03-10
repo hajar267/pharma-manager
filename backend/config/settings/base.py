@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Third party
     'rest_framework',
+    'drf_spectacular',
     'django_filters',
     'corsheaders',
     # Local apps
@@ -85,4 +86,18 @@ REST_FRAMEWORK = {
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
     ],
+}
+
+# drf-spectacular OpenAPI schema settings
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'PharmaManager API',
+    'DESCRIPTION': (
+        'API REST pour la gestion d\'une pharmacie : '
+        'médicaments, catégories, ventes et alertes de stock.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'CONTACT': {'name': 'PharmaManager', 'email': 'contact@pharmamanager.ma'},
+    'LICENSE': {'name': 'MIT'},
+    'COMPONENT_SPLIT_REQUEST': True,
 }

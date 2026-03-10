@@ -5,6 +5,7 @@ Provides a ViewSet for sale operations including creation
 with nested line items and sale cancellation.
 """
 
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -40,6 +41,17 @@ class VenteViewSet(
             return VenteCreateSerializer
         return VenteSerializer
 
+    @extend_schema(
+        summary='Créer une vente',
+        description=(
+            'Crée une vente avec ses lignes. Déduit automatiquement le stock '
+            'de chaque médicament. Génère une référence unique VNT-YYYY-NNNN. '
+            'Toute l\'opération est atomique : en cas d\'erreur, aucun stock n\'est modifié.'
+        ),
+        request=VenteCreateSerializer,
+        responses={201: VenteSerializer},
+        tags=['Ventes'],
+    )
     def create(self, request, *args, **kwargs):
         """
         Crée une vente avec ses lignes et déduit les stocks.
@@ -54,6 +66,20 @@ class VenteViewSet(
         output_serializer = VenteSerializer(vente)
         return Response(output_serializer.data, status=status.HTTP_201_CREATED)
 
+    @extend_schema(
+        summary='Annuler une vente',
+        description=(
+            'Annule une vente dont le statut est COMPLETEE et restaure '
+            'les stocks de tous les médicaments concernés. '
+            'Retourne 400 si la vente est déjà annulée.'
+        ),
+        request=None,
+        responses={
+            200: VenteSerializer,
+            400: OpenApiResponse(description='La vente ne peut pas être annulée.'),
+        },
+        tags=['Ventes'],
+    )
     @action(detail=True, methods=['post'], url_path='annuler')
     def annuler(self, request, pk=None):
         """
