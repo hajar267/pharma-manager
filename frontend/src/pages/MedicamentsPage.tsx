@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useMedicaments, useCategories } from '../hooks/useMedicaments';
 import { Search, Plus, Filter, Download, Edit2, Trash2, AlertTriangle } from 'lucide-react';
 import { medicamentsApi } from '../api/medicamentsApi';
+import MedicamentForm from '../components/medicaments/MedicamentForm';
+import { Medicament } from '../types';
 
 const MedicamentsPage: React.FC = () => {
   const [params, setParams] = useState({
@@ -11,7 +13,15 @@ const MedicamentsPage: React.FC = () => {
     ordering: '-date_creation'
   });
 
-  const { data, isLoading, isError, deleteMedicament } = useMedicaments(params);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingMed, setEditingMed] = useState<Medicament | undefined>();
+
+  const { 
+    data, isLoading, isError, 
+    deleteMedicament, createMedicament, updateMedicament,
+    isCreating, isUpdating
+  } = useMedicaments(params);
+  
   const { data: categories } = useCategories();
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,6 +38,24 @@ const MedicamentsPage: React.FC = () => {
     }
   };
 
+  const handleFormSubmit = async (formData: Partial<Medicament>) => {
+    if (editingMed) {
+      await updateMedicament({ id: editingMed.id, data: formData });
+    } else {
+      await createMedicament(formData);
+    }
+  };
+
+  const openAddForm = () => {
+    setEditingMed(undefined);
+    setIsFormOpen(true);
+  };
+
+  const openEditForm = (med: Medicament) => {
+    setEditingMed(med);
+    setIsFormOpen(true);
+  };
+
   if (isError) return <div className="text-red-500">Erreur lors du chargement des médicaments.</div>;
 
   return (
@@ -41,7 +69,10 @@ const MedicamentsPage: React.FC = () => {
           >
             <Download className="w-4 h-4" /> Exporter CSV
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+          <button 
+            onClick={openAddForm}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          >
             <Plus className="w-4 h-4" /> Ajouter
           </button>
         </div>
@@ -119,7 +150,7 @@ const MedicamentsPage: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
-                      <button className="p-1 hover:text-blue-600"><Edit2 className="w-4 h-4" /></button>
+                      <button onClick={() => openEditForm(med)} className="p-1 hover:text-blue-600"><Edit2 className="w-4 h-4" /></button>
                       <button onClick={() => handleDelete(med.id)} className="p-1 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </td>
@@ -152,6 +183,15 @@ const MedicamentsPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {isFormOpen && (
+        <MedicamentForm 
+          medicament={editingMed}
+          onSubmit={handleFormSubmit}
+          onClose={() => setIsFormOpen(false)}
+          isLoading={isCreating || isUpdating}
+        />
+      )}
     </div>
   );
 };
