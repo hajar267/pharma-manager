@@ -5,7 +5,9 @@ Provides a ModelViewSet for CRUD operations on Medicament
 with soft delete behavior on destroy.
 """
 
+from django.db.models import F
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.medicaments.models import Medicament
@@ -43,3 +45,21 @@ class MedicamentViewSet(viewsets.ModelViewSet):
         instance.est_actif = False
         instance.save(update_fields=['est_actif'])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=['get'], url_path='alertes')
+    def alertes(self, request):
+        """
+        Liste les médicaments dont le stock est inférieur ou égal au seuil minimum.
+
+        Retourne uniquement les médicaments actifs en situation d'alerte
+        de réapprovisionnement.
+        """
+        queryset = self.get_queryset().filter(
+            stock_actuel__lte=F('stock_minimum')
+        )
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
