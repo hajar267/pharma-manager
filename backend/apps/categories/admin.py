@@ -1,5 +1,18 @@
-"""Admin configuration for the Categories app."""
+"""
+Admin configuration for the Categories app.
 
-from django.contrib import admin  # noqa: F401
+Registers the Categorie model in the Django admin interface.
+"""
 
-# Admin will be implemented in commit 3 (GREEN phase)
+from django.contrib import admin
+
+from apps.categories.models import Categorie
+
+
+@admin.register(Categorie)
+class CategorieAdmin(admin.ModelAdmin):
+    """Admin interface for managing categories."""
+
+    list_display = ('nom', 'description', 'date_creation')
+    search_fields = ('nom',)
+    ordering = ('nom',)

@@ -9,5 +9,6 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    # API v1 endpoints will be added per-app as they are implemented
+    # API v1 endpoints
+    path('api/v1/', include('apps.categories.urls')),
 ]
