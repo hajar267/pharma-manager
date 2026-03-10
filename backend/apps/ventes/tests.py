@@ -131,3 +131,54 @@ class VenteCreationTest(APITestCase):
             Decimal(detail.data['lignes'][0]['prix_unitaire']),
             Decimal('25.00')
         )
+
+
+class VenteCancellationTest(APITestCase):
+    """Tests for sale cancellation and total calculation."""
+
+    def setUp(self):
+        """Create a completed sale to test cancellation."""
+        self.categorie = Categorie.objects.create(nom='Antalgique')
+        self.med_a = Medicament.objects.create(
+            nom='Doliprane',
+            categorie=self.categorie,
+            forme='comprime',
+            dosage='500mg',
+            prix_achat=Decimal('10.00'),
+            prix_vente=Decimal('25.00'),
+            stock_actuel=100,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+        )
+        # Create a completed sale
+        data = {
+            'lignes': [{'medicament': self.med_a.id, 'quantite': 5}]
+        }
+        response = self.client.post('/api/v1/ventes/', data, format='json')
+        self.vente_id = response.data['id']
+        self.med_a.refresh_from_db()  # stock is now 95
+
+    def test_cancel_vente_restores_stock(self):
+        """POST /api/v1/ventes/{id}/annuler/ restores stock and sets statut=ANNULEE."""
+        response = self.client.post(f'/api/v1/ventes/{self.vente_id}/annuler/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['statut'], 'ANNULEE')
+        self.med_a.refresh_from_db()
+        self.assertEqual(self.med_a.stock_actuel, 100)
+
+    def test_cancel_already_cancelled_returns_400(self):
+        """Cancelling an already-cancelled sale returns 400."""
+        # First cancellation
+        self.client.post(f'/api/v1/ventes/{self.vente_id}/annuler/')
+        # Second cancellation
+        response = self.client.post(f'/api/v1/ventes/{self.vente_id}/annuler/')
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY]
+        )
+
+    def test_vente_total_ttc_calculated(self):
+        """Vente.total_ttc equals sum of all lignes' sous_totals."""
+        response = self.client.get(f'/api/v1/ventes/{self.vente_id}/')
+        # ligne: 5 * 25 = 125
+        self.assertEqual(Decimal(response.data['total_ttc']), Decimal('125.00'))
