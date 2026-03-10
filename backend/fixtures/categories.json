@@ -1,0 +1,47 @@
+[
+  {
+    "model": "categories.categorie",
+    "pk": 1,
+    "fields": {
+      "nom": "Antibiotiques",
+      "description": "Médicaments destinés à traiter les infections bactériennes",
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "categories.categorie",
+    "pk": 2,
+    "fields": {
+      "nom": "Antalgiques",
+      "description": "Médicaments utilisés pour soulager la douleur",
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "categories.categorie",
+    "pk": 3,
+    "fields": {
+      "nom": "Anti-inflammatoires",
+      "description": "Médicaments réduisant l'inflammation",
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "categories.categorie",
+    "pk": 4,
+    "fields": {
+      "nom": "Antihistaminiques",
+      "description": "Médicaments contre les réactions allergiques",
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "categories.categorie",
+    "pk": 5,
+    "fields": {
+      "nom": "Antihypertenseurs",
+      "description": "Médicaments pour traiter l'hypertension artérielle",
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  }
+]

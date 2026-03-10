@@ -1,0 +1,97 @@
+[
+  {
+    "model": "medicaments.medicament",
+    "pk": 1,
+    "fields": {
+      "nom": "Amoxicilline 500mg",
+      "dci": "Amoxicilline",
+      "categorie": 1,
+      "forme": "comprime",
+      "dosage": "500mg",
+      "prix_achat": "12.50",
+      "prix_vente": "18.00",
+      "stock_actuel": 200,
+      "stock_minimum": 30,
+      "date_expiration": "2027-12-31",
+      "ordonnance_requise": true,
+      "est_actif": true,
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "medicaments.medicament",
+    "pk": 2,
+    "fields": {
+      "nom": "Paracétamol 1000mg",
+      "dci": "Paracétamol",
+      "categorie": 2,
+      "forme": "comprime",
+      "dosage": "1000mg",
+      "prix_achat": "4.00",
+      "prix_vente": "7.50",
+      "stock_actuel": 500,
+      "stock_minimum": 50,
+      "date_expiration": "2028-06-30",
+      "ordonnance_requise": false,
+      "est_actif": true,
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "medicaments.medicament",
+    "pk": 3,
+    "fields": {
+      "nom": "Ibuprofène 400mg",
+      "dci": "Ibuprofène",
+      "categorie": 3,
+      "forme": "comprime",
+      "dosage": "400mg",
+      "prix_achat": "6.00",
+      "prix_vente": "10.00",
+      "stock_actuel": 8,
+      "stock_minimum": 20,
+      "date_expiration": "2027-09-30",
+      "ordonnance_requise": false,
+      "est_actif": true,
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "medicaments.medicament",
+    "pk": 4,
+    "fields": {
+      "nom": "Cétirizine 10mg",
+      "dci": "Cétirizine",
+      "categorie": 4,
+      "forme": "comprime",
+      "dosage": "10mg",
+      "prix_achat": "8.00",
+      "prix_vente": "14.00",
+      "stock_actuel": 150,
+      "stock_minimum": 25,
+      "date_expiration": "2028-03-31",
+      "ordonnance_requise": false,
+      "est_actif": true,
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "medicaments.medicament",
+    "pk": 5,
+    "fields": {
+      "nom": "Amlodipine 5mg",
+      "dci": "Amlodipine",
+      "categorie": 5,
+      "forme": "comprime",
+      "dosage": "5mg",
+      "prix_achat": "15.00",
+      "prix_vente": "22.00",
+      "stock_actuel": 5,
+      "stock_minimum": 15,
+      "date_expiration": "2027-11-30",
+      "ordonnance_requise": true,
+      "est_actif": true,
+      "date_creation": "2026-01-01T00:00:00Z"
+    }
+  }
+]
