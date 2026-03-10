@@ -1,8 +1,9 @@
 """
 Tests for the Medicaments app.
 
-TDD RED phase: these tests define the expected behavior
-for the Medicament model, CRUD API, validations, and soft delete.
+Covers Medicament model constraints, the CRUD API, advanced filtering
+(by categorie, forme, ordonnance_requise, price range, search, ordering),
+soft delete, stock alert detection, CSV export, and authentication enforcement.
 """
 
 from datetime import date, timedelta

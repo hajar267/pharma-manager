@@ -8,15 +8,15 @@ Application de gestion de pharmacie — Développé dans le cadre du test techni
 - **Auth** : JWT via `djangorestframework-simplejwt`
 - **Docs API** : Swagger UI + ReDoc via `drf-spectacular`
 - **Filtres** : `django-filter` + SearchFilter + OrderingFilter
-- **Frontend** : React 18 + TypeScript + Vite + Tailwind CSS + TanStack Query (React Query)
-- **UI Components** : Lucide React (Icons) + Custom Tailwind Components (inspiré par shadcn/ui)
+- **Frontend** : React 18 + TypeScript + Vite + TanStack Query (React Query)
+- **UI Components** : Lucide React (Icons) + Composants inline avec styles React
 - **Conteneurisation** : Docker + Docker Compose
 
 ## Démarrage rapide avec Docker
 
 ```bash
 # 1. Copier les variables d'environnement
-cp backend/.env.example backend/.env
+cp .env.example .env
 
 # 2. Lancer la base de données et le backend
 docker-compose up --build
@@ -25,7 +25,7 @@ docker-compose up --build
 docker-compose exec backend python manage.py createsuperuser
 ```
 
-L'API sera disponible sur `http://localhost:8000` et le frontend sur `http://localhost:5173`.
+L'API sera disponible sur `http://localhost:8000` et le frontend sur `http://localhost:80`.
 
 ## Démarrage local (sans Docker)
 
@@ -82,6 +82,7 @@ DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test apps core --ve
 | GET/POST | `/api/v1/ventes/` | Historique / créer une vente |
 | GET | `/api/v1/ventes/{id}/` | Détail d'une vente |
 | POST | `/api/v1/ventes/{id}/annuler/` | Annuler une vente |
+| GET | `/api/v1/ventes/stats/` | Statistiques du tableau de bord |
 | GET | `/api/docs/` | Swagger UI |
 | GET | `/api/redoc/` | ReDoc |
 

@@ -24,8 +24,9 @@ const LoginPage: React.FC = () => {
       const { access, refresh } = response.data;
       login(access, refresh);
       navigate('/');
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Nom d\'utilisateur ou mot de passe incorrect');
+    } catch (err) {
+      const axiosErr = err as { response?: { data?: { detail?: string } } };
+      setError(axiosErr.response?.data?.detail || 'Nom d\'utilisateur ou mot de passe incorrect');
     } finally {
       setIsLoading(false);
     }

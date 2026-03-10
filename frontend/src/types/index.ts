@@ -14,7 +14,7 @@ export interface Categorie {
   date_creation: string;
 }
 
-export type FormeChoice = 'comprime' | 'sirop' | 'injection' | 'pommade' | 'gelule' | 'suppository' | 'autre';
+export type FormeChoice = 'comprime' | 'sirop' | 'injection' | 'pommade' | 'gelule' | 'suppositoire' | 'autre';
 
 export interface Medicament {
   id: number;

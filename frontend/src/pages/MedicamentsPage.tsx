@@ -176,7 +176,7 @@ const MedicamentsPage: React.FC = () => {
                     </div>
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: 700, color: '#0f172a', fontSize: '14px' }}>
-                    {med.prix_vente} €
+                    {med.prix_vente} DH
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                     {med.ordonnance_requise

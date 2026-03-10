@@ -31,11 +31,13 @@ class PharmaPagination(PageNumberPagination):
     max_page_size = 100
 
     def get_paginated_response(self, data):
+        # Use the actual page size in effect (respects ?page_size= query param),
+        # falling back to the class default to avoid division by zero.
+        effective_page_size = self.get_page_size(self.request) or self.page_size
+        total_count = self.page.paginator.count
         return Response({
-            'count': self.page.paginator.count,
-            'total_pages': math.ceil(
-                self.page.paginator.count / self.page_size
-            ),
+            'count': total_count,
+            'total_pages': math.ceil(total_count / effective_page_size),
             'current_page': self.page.number,
             'next': self.get_next_link(),
             'previous': self.get_previous_link(),

@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { medicamentsApi } from '../api/medicamentsApi';
 import { Medicament } from '../types';
 
-export const useMedicaments = (params?: any) => {
+export const useMedicaments = (params?: Record<string, unknown>) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
@@ -45,9 +45,9 @@ export const useMedicaments = (params?: any) => {
   };
 };
 
-export const useCategories = () => {
-  return useQuery({
-    queryKey: ['categories'],
-    queryFn: () => import('../api/categoriesApi').then(m => m.categoriesApi.getAll()),
-  });
-};
+/**
+ * Hook léger pour récupérer la liste des catégories (sans mutations).
+ * Utilisé dans MedicamentForm pour peupler le select de catégories.
+ * Pour les mutations (create/update/delete), utiliser useCategories depuis hooks/useCategories.ts.
+ */
+export { useCategories } from './useCategories';

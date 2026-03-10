@@ -5,6 +5,12 @@ import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import NouvelleVenteForm from '../components/ventes/NouvelleVenteForm';
 
+/** Shape of a new vente payload sent to the API. */
+interface NouvelleVentePayload {
+  lignes: { medicament: number; quantite: number }[];
+  notes?: string;
+}
+
 const statusStyle = (statut: string): React.CSSProperties => {
   if (statut === 'COMPLETEE') return { color: '#059669', background: '#d1fae5' };
   if (statut === 'ANNULEE') return { color: '#dc2626', background: '#fee2e2' };
@@ -22,12 +28,13 @@ const VentesPage: React.FC = () => {
     }
   };
 
-  const handleCreateVente = async (formData: any) => {
+  const handleCreateVente = async (formData: NouvelleVentePayload) => {
     try {
       await createVente(formData);
       setIsFormOpen(false);
-    } catch (err: any) {
-      alert(err.response?.data?.detail || 'Erreur lors de la création de la vente');
+    } catch (err) {
+      const axiosErr = err as { response?: { data?: { detail?: string } } };
+      alert(axiosErr.response?.data?.detail || 'Erreur lors de la création de la vente');
     }
   };
 
@@ -115,7 +122,7 @@ const VentesPage: React.FC = () => {
                     {vente.lignes.length} article{vente.lignes.length !== 1 ? 's' : ''}
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: 800, fontSize: '15px', color: '#0f172a' }}>
-                    {vente.total_ttc} €
+                    {vente.total_ttc} DH
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'center' }}>
                     <span style={{

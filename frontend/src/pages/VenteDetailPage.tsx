@@ -77,7 +77,7 @@ const VenteDetailPage: React.FC = () => {
               </div>
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px' }}>
                 <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '4px' }}>Total TTC</div>
-                <div style={{ fontSize: '28px', fontWeight: 900, color: '#0f172a' }}>{vente.total_ttc} €</div>
+                <div style={{ fontSize: '28px', fontWeight: 900, color: '#0f172a' }}>{vente.total_ttc} DH</div>
               </div>
             </div>
           </div>
@@ -125,10 +125,10 @@ const VenteDetailPage: React.FC = () => {
                     {ligne.quantite}
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'right', color: '#374151', fontSize: '14px' }}>
-                    {ligne.prix_unitaire} €
+                     {ligne.prix_unitaire} DH
                   </td>
                   <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: 700, color: '#0f172a', fontSize: '14px' }}>
-                    {ligne.sous_total} €
+                     {ligne.sous_total} DH
                   </td>
                 </tr>
               ))}
@@ -139,7 +139,7 @@ const VenteDetailPage: React.FC = () => {
                   Total TTC
                 </td>
                 <td style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 900, fontSize: '18px', color: '#6366f1' }}>
-                  {vente.total_ttc} €
+                  {vente.total_ttc} DH
                 </td>
               </tr>
             </tfoot>

@@ -72,28 +72,18 @@ class VenteViewSet(
         return Response(output_serializer.data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
-        summary='Annuler une vente',
-        description=(
-            'Annule une vente dont le statut est COMPLETEE et restaure '
-            'les stocks de tous les médicaments concernés. '
-            'Retourne 400 si la vente est déjà annulée.'
-        ),
-        request=None,
-        responses={
-            200: VenteSerializer,
-            400: OpenApiResponse(description='La vente ne peut pas être annulée.'),
-        },
-        tags=['Ventes'],
-    )
-    @extend_schema(
         summary='Statistiques du tableau de bord',
-        description='Retourne les statistiques clés : total médicaments, alertes stock, ventes du jour et chiffre d\'affaire du jour.',
+        description=(
+            'Retourne les indicateurs clés pour le tableau de bord : '
+            'nombre total de médicaments actifs, médicaments en alerte de stock, '
+            'ventes complétées aujourd\'hui, et chiffre d\'affaires du jour.'
+        ),
         responses={200: None},
         tags=['Ventes'],
     )
     @action(detail=False, methods=['get'], url_path='stats')
     def stats(self, request):
-        """Retourne les statistiques pour le tableau de bord."""
+        """Retourne les statistiques agrégées pour le tableau de bord."""
         today = timezone.now().date()
 
         total_medicaments = Medicament.objects.filter(est_actif=True).count()
@@ -121,6 +111,20 @@ class VenteViewSet(
             'chiffre_affaire_aujourdhui': f'{chiffre_affaire:.2f}',
         })
 
+    @extend_schema(
+        summary='Annuler une vente',
+        description=(
+            'Annule une vente dont le statut est COMPLETEE et restaure '
+            'les stocks de tous les médicaments concernés. '
+            'Retourne 400 si la vente est déjà annulée.'
+        ),
+        request=None,
+        responses={
+            200: VenteSerializer,
+            400: OpenApiResponse(description='La vente ne peut pas être annulée.'),
+        },
+        tags=['Ventes'],
+    )
     @action(detail=True, methods=['post'], url_path='annuler')
     def annuler(self, request, pk=None):
         """

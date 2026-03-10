@@ -1,7 +1,11 @@
+/**
+ * Hook for fetching and mutating ventes (sales).
+ * Wraps ventesApi with React Query caching and cache invalidation.
+ */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ventesApi } from '../api/ventesApi';
 
-export const useVentes = (params?: any) => {
+export const useVentes = (params?: Record<string, unknown>) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({

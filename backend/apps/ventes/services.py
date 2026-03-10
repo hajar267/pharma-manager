@@ -18,8 +18,9 @@ def generate_reference():
     """
     Génère une référence unique pour une vente au format VNT-YYYY-NNNN.
 
-    Interroge la dernière vente de l'année en cours et incrémente
-    le compteur. Si aucune vente n'existe pour l'année, commence à 0001.
+    Doit être appelée à l'intérieur d'un bloc ``transaction.atomic()`` avec
+    un verrou sur la table Vente (``select_for_update``) afin d'éviter les
+    conditions de course lors de créations simultanées.
 
     Returns:
         str: Référence unique (ex: VNT-2026-0001).
@@ -27,7 +28,8 @@ def generate_reference():
     year = timezone.now().year
     prefix = f'VNT-{year}-'
     last_vente = (
-        Vente.objects.filter(reference__startswith=prefix)
+        Vente.objects.select_for_update()
+        .filter(reference__startswith=prefix)
         .order_by('-reference')
         .first()
     )

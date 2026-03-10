@@ -1,9 +1,9 @@
 """
 Tests for the Ventes app.
 
-TDD RED phase: these tests define the expected behavior for
-sale creation, stock deduction, reference generation, price snapshot,
-sale cancellation, and total calculation.
+Covers sale creation with automatic stock deduction, unique reference
+generation, price snapshot at sale time, sale cancellation with stock
+restoration, total TTC calculation, and authentication enforcement.
 """
 
 import re

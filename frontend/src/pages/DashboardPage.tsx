@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useDashboard } from '../hooks/useDashboard';
 import { Package, AlertTriangle, ShoppingCart, TrendingUp, ArrowUpRight } from 'lucide-react';
 
@@ -112,7 +113,7 @@ const DashboardPage: React.FC = () => {
         )}
         {card(
           "Chiffre d'affaire",
-          `${stats?.chiffre_affaire_aujourdhui || '0.00'} €`,
+          `${stats?.chiffre_affaire_aujourdhui || '0.00'} DH`,
           "Recettes d'aujourd'hui",
           <TrendingUp size={22} color="#8b5cf6" />,
           '#f5f3ff',
@@ -127,12 +128,12 @@ const DashboardPage: React.FC = () => {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h3 style={{ fontWeight: 700, fontSize: '15px', color: '#0f172a', margin: 0 }}>Ventes récentes</h3>
-            <a href="/ventes" style={{
+            <Link to="/ventes" style={{
               display: 'flex', alignItems: 'center', gap: '4px',
               fontSize: '12px', color: '#6366f1', textDecoration: 'none', fontWeight: 600,
             }}>
               Voir tout <ArrowUpRight size={13} />
-            </a>
+            </Link>
           </div>
           <div style={{
             textAlign: 'center', padding: '32px 0', color: '#94a3b8', fontSize: '13px',
@@ -148,12 +149,12 @@ const DashboardPage: React.FC = () => {
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h3 style={{ fontWeight: 700, fontSize: '15px', color: '#0f172a', margin: 0 }}>Top médicaments</h3>
-            <a href="/medicaments" style={{
+            <Link to="/medicaments" style={{
               display: 'flex', alignItems: 'center', gap: '4px',
               fontSize: '12px', color: '#6366f1', textDecoration: 'none', fontWeight: 600,
             }}>
               Catalogue <ArrowUpRight size={13} />
-            </a>
+            </Link>
           </div>
           <div style={{
             textAlign: 'center', padding: '32px 0', color: '#94a3b8', fontSize: '13px',

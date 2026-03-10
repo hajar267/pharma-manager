@@ -1,8 +1,9 @@
 """
 Tests for the Categories app.
 
-TDD RED phase: these tests define the expected behavior
-for the Categorie model and CRUD API before implementation.
+Covers Categorie model constraints (unique name, timestamps) and the
+full CRUD REST API: list, create, retrieve, update, partial update,
+and delete, with authentication enforcement on every endpoint.
 """
 
 from django.contrib.auth import get_user_model

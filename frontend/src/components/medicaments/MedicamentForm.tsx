@@ -16,7 +16,7 @@ const FORME_CHOICES: { value: FormeChoice; label: string }[] = [
   { value: 'injection', label: 'Injection' },
   { value: 'pommade', label: 'Pommade' },
   { value: 'gelule', label: 'Gélule' },
-  { value: 'suppository', label: 'Suppositoire' },
+  { value: 'suppositoire', label: 'Suppositoire' },
   { value: 'autre', label: 'Autre' },
 ];
 
@@ -76,8 +76,12 @@ const MedicamentForm: React.FC<MedicamentFormProps> = ({ medicament, onSubmit, o
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSubmit(formData);
-    onClose();
+    try {
+      await onSubmit(formData);
+      onClose();
+    } catch {
+      // onSubmit handles error display; keep modal open so user can retry
+    }
   };
 
   const field = (label: string, input: React.ReactNode) => (

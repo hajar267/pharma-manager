@@ -1,8 +1,16 @@
 import api from './axiosConfig';
 import { Vente, PaginatedResponse, DashboardStats } from '../types';
 
+/** Shape of query parameters accepted by the ventes list endpoint. */
+interface VentesParams {
+  page?: number;
+  page_size?: number;
+  statut?: string;
+  ordering?: string;
+}
+
 export const ventesApi = {
-  getAll: async (params?: any) => {
+  getAll: async (params?: VentesParams) => {
     const response = await api.get<PaginatedResponse<Vente>>('ventes/', { params });
     return response.data;
   },
