@@ -1,3 +1,133 @@
-"""Tests for the Ventes app."""
+"""
+Tests for the Ventes app.
 
-# Tests will be implemented in commit 9 (RED phase)
+TDD RED phase: these tests define the expected behavior for
+sale creation, stock deduction, reference generation, price snapshot,
+sale cancellation, and total calculation.
+"""
+
+import re
+from datetime import date, timedelta
+from decimal import Decimal
+
+from django.test import TestCase
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from apps.categories.models import Categorie
+from apps.medicaments.models import Medicament
+
+
+class VenteCreationTest(APITestCase):
+    """Tests for sale creation and stock deduction logic."""
+
+    def setUp(self):
+        """Create a category and medicaments for sale tests."""
+        self.categorie = Categorie.objects.create(
+            nom='Antalgique',
+            description='Médicaments antalgiques'
+        )
+        self.med_a = Medicament.objects.create(
+            nom='Doliprane',
+            dci='Paracetamol',
+            categorie=self.categorie,
+            forme='comprime',
+            dosage='500mg',
+            prix_achat=Decimal('10.00'),
+            prix_vente=Decimal('25.00'),
+            stock_actuel=100,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+        )
+        self.med_b = Medicament.objects.create(
+            nom='Ibuprofene',
+            categorie=self.categorie,
+            forme='comprime',
+            dosage='400mg',
+            prix_achat=Decimal('15.00'),
+            prix_vente=Decimal('40.00'),
+            stock_actuel=50,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+        )
+
+    def test_create_vente_with_lignes(self):
+        """POST /api/v1/ventes/ with valid lignes returns 201 with reference."""
+        data = {
+            'notes': 'Vente test',
+            'lignes': [
+                {'medicament': self.med_a.id, 'quantite': 2},
+                {'medicament': self.med_b.id, 'quantite': 3},
+            ]
+        }
+        response = self.client.post('/api/v1/ventes/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(
+            re.match(r'^VNT-\d{4}-\d{4}$', response.data['reference'])
+        )
+        self.assertEqual(len(response.data['lignes']), 2)
+        self.assertEqual(response.data['statut'], 'COMPLETEE')
+
+    def test_stock_deduction_on_sale(self):
+        """After a sale, medicament.stock_actuel is reduced by quantite."""
+        data = {
+            'lignes': [
+                {'medicament': self.med_a.id, 'quantite': 10},
+            ]
+        }
+        self.client.post('/api/v1/ventes/', data, format='json')
+        self.med_a.refresh_from_db()
+        self.assertEqual(self.med_a.stock_actuel, 90)
+
+    def test_insufficient_stock_returns_error(self):
+        """POST with quantite > stock_actuel returns 400."""
+        data = {
+            'lignes': [
+                {'medicament': self.med_a.id, 'quantite': 150},
+            ]
+        }
+        response = self.client.post('/api/v1/ventes/', data, format='json')
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY]
+        )
+        # Stock must remain unchanged (atomic rollback)
+        self.med_a.refresh_from_db()
+        self.assertEqual(self.med_a.stock_actuel, 100)
+
+    def test_vente_reference_auto_generated(self):
+        """Each sale gets a unique VNT-YYYY-NNNN reference, incrementing."""
+        data1 = {
+            'lignes': [{'medicament': self.med_a.id, 'quantite': 1}]
+        }
+        data2 = {
+            'lignes': [{'medicament': self.med_a.id, 'quantite': 1}]
+        }
+        r1 = self.client.post('/api/v1/ventes/', data1, format='json')
+        r2 = self.client.post('/api/v1/ventes/', data2, format='json')
+
+        year = date.today().year
+        self.assertEqual(r1.data['reference'], f'VNT-{year}-0001')
+        self.assertEqual(r2.data['reference'], f'VNT-{year}-0002')
+
+    def test_prix_unitaire_is_snapshot(self):
+        """LigneVente.prix_unitaire captures price at sale time,
+        not affected by later price changes."""
+        data = {
+            'lignes': [{'medicament': self.med_a.id, 'quantite': 1}]
+        }
+        response = self.client.post('/api/v1/ventes/', data, format='json')
+        original_prix = Decimal(response.data['lignes'][0]['prix_unitaire'])
+        self.assertEqual(original_prix, Decimal('25.00'))
+
+        # Change the price after sale
+        self.med_a.prix_vente = Decimal('30.00')
+        self.med_a.save()
+
+        # Retrieve the sale — prix_unitaire should still be 25.00
+        vente_id = response.data['id']
+        detail = self.client.get(f'/api/v1/ventes/{vente_id}/')
+        self.assertEqual(
+            Decimal(detail.data['lignes'][0]['prix_unitaire']),
+            Decimal('25.00')
+        )
