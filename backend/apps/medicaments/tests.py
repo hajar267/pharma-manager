@@ -8,11 +8,14 @@ for the Medicament model, CRUD API, validations, and soft delete.
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.categories.models import Categorie
+
+User = get_user_model()
 
 
 class MedicamentModelTest(TestCase):
@@ -88,6 +91,10 @@ class MedicamentAPITest(APITestCase):
 
     def setUp(self):
         """Create a category and sample medicaments for API tests."""
+        # Authenticate as a test user
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.client.force_authenticate(user=self.user)
+
         self.categorie = Categorie.objects.create(
             nom='Antibiotique',
             description='Médicaments antibiotiques'
@@ -220,6 +227,10 @@ class MedicamentAlertesTest(APITestCase):
 
     def setUp(self):
         """Create medicaments with varying stock levels."""
+        # Authenticate as a test user
+        self.user = User.objects.create_user(username='alertuser', password='testpass123')
+        self.client.force_authenticate(user=self.user)
+
         self.categorie = Categorie.objects.create(nom='Antalgique')
         from apps.medicaments.models import Medicament
 

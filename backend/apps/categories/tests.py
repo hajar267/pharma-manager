@@ -5,10 +5,13 @@ TDD RED phase: these tests define the expected behavior
 for the Categorie model and CRUD API before implementation.
 """
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+User = get_user_model()
 
 
 class CategorieModelTest(TestCase):
@@ -42,6 +45,10 @@ class CategorieAPITest(APITestCase):
     def setUp(self):
         """Create sample categories for API tests."""
         from apps.categories.models import Categorie
+
+        # Authenticate as a test user
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.client.force_authenticate(user=self.user)
 
         self.categorie1 = Categorie.objects.create(
             nom='Antibiotique',

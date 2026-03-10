@@ -10,6 +10,7 @@ import re
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -17,12 +18,18 @@ from rest_framework.test import APITestCase
 from apps.categories.models import Categorie
 from apps.medicaments.models import Medicament
 
+User = get_user_model()
+
 
 class VenteCreationTest(APITestCase):
     """Tests for sale creation and stock deduction logic."""
 
     def setUp(self):
         """Create a category and medicaments for sale tests."""
+        # Authenticate as a test user
+        self.user = User.objects.create_user(username='venteuser', password='testpass123')
+        self.client.force_authenticate(user=self.user)
+
         self.categorie = Categorie.objects.create(
             nom='Antalgique',
             description='Médicaments antalgiques'
@@ -138,6 +145,10 @@ class VenteCancellationTest(APITestCase):
 
     def setUp(self):
         """Create a completed sale to test cancellation."""
+        # Authenticate as a test user
+        self.user = User.objects.create_user(username='canceluser', password='testpass123')
+        self.client.force_authenticate(user=self.user)
+
         self.categorie = Categorie.objects.create(nom='Antalgique')
         self.med_a = Medicament.objects.create(
             nom='Doliprane',
