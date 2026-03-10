@@ -5,6 +5,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 
 import DashboardPage from './pages/DashboardPage';
 import MedicamentsPage from './pages/MedicamentsPage';
+import VentesPage from './pages/VentesPage';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { logout } = useAuth();
@@ -49,7 +50,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<DashboardPage />} />
                     <Route path="/medicaments" element={<MedicamentsPage />} />
-                    <Route path="/ventes" element={<div>Ventes (En développement)</div>} />
+                    <Route path="/ventes" element={<VentesPage />} />
                     <Route path="/categories" element={<div>Catégories (En développement)</div>} />
                   </Routes>
                 </Layout>
