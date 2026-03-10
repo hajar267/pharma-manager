@@ -213,3 +213,63 @@ class MedicamentAPITest(APITestCase):
         }
         response = self.client.post('/api/v1/medicaments/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class MedicamentAlertesTest(APITestCase):
+    """Tests for the low stock alert endpoint."""
+
+    def setUp(self):
+        """Create medicaments with varying stock levels."""
+        self.categorie = Categorie.objects.create(nom='Antalgique')
+        from apps.medicaments.models import Medicament
+
+        self.med_low_stock = Medicament.objects.create(
+            nom='Doliprane',
+            categorie=self.categorie,
+            forme='comprime',
+            dosage='500mg',
+            prix_achat=Decimal('3.00'),
+            prix_vente=Decimal('5.00'),
+            stock_actuel=3,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+        )
+        self.med_ok_stock = Medicament.objects.create(
+            nom='Ibuprofene',
+            categorie=self.categorie,
+            forme='comprime',
+            dosage='400mg',
+            prix_achat=Decimal('4.00'),
+            prix_vente=Decimal('7.00'),
+            stock_actuel=50,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+        )
+        self.med_inactive_low = Medicament.objects.create(
+            nom='AncienMed',
+            categorie=self.categorie,
+            forme='sirop',
+            dosage='100mg/5ml',
+            prix_achat=Decimal('10.00'),
+            prix_vente=Decimal('15.00'),
+            stock_actuel=2,
+            stock_minimum=10,
+            date_expiration=date.today() + timedelta(days=365),
+            est_actif=False,
+        )
+
+    def test_alertes_returns_low_stock_only(self):
+        """GET /api/v1/medicaments/alertes/ returns only items where
+        stock_actuel <= stock_minimum."""
+        response = self.client.get('/api/v1/medicaments/alertes/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        noms = [m['nom'] for m in response.data['results']]
+        self.assertIn('Doliprane', noms)
+        self.assertNotIn('Ibuprofene', noms)
+
+    def test_alertes_excludes_inactive(self):
+        """GET /api/v1/medicaments/alertes/ excludes est_actif=False."""
+        response = self.client.get('/api/v1/medicaments/alertes/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        noms = [m['nom'] for m in response.data['results']]
+        self.assertNotIn('AncienMed', noms)
