@@ -36,3 +36,11 @@ export const useVentes = (params?: any) => {
     isCancelling: cancelMutation.isPending,
   };
 };
+
+export const useVente = (id?: number) => {
+  return useQuery({
+    queryKey: ['ventes', id],
+    queryFn: () => ventesApi.getById(id!),
+    enabled: !!id,
+  });
+};

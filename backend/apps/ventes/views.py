@@ -5,11 +5,16 @@ Provides a ViewSet for sale operations including creation
 with nested line items and sale cancellation.
 """
 
+from django.db import models
+from django.db.models import Sum
+from django.utils import timezone
+
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.medicaments.models import Medicament
 from apps.ventes.models import Vente
 from apps.ventes.serializers import VenteCreateSerializer, VenteSerializer
 from apps.ventes.services import cancel_sale
@@ -80,6 +85,42 @@ class VenteViewSet(
         },
         tags=['Ventes'],
     )
+    @extend_schema(
+        summary='Statistiques du tableau de bord',
+        description='Retourne les statistiques clés : total médicaments, alertes stock, ventes du jour et chiffre d\'affaire du jour.',
+        responses={200: None},
+        tags=['Ventes'],
+    )
+    @action(detail=False, methods=['get'], url_path='stats')
+    def stats(self, request):
+        """Retourne les statistiques pour le tableau de bord."""
+        today = timezone.now().date()
+
+        total_medicaments = Medicament.objects.filter(est_actif=True).count()
+
+        alertes_stock = Medicament.objects.filter(
+            est_actif=True,
+            stock_actuel__lte=models.F('stock_minimum'),
+        ).count()
+
+        ventes_du_jour = Vente.objects.filter(
+            date_vente__date=today,
+            statut=Vente.Statut.COMPLETEE,
+        )
+
+        ventes_aujourdhui = ventes_du_jour.count()
+
+        chiffre_affaire = ventes_du_jour.aggregate(
+            total=Sum('total_ttc')
+        )['total'] or 0
+
+        return Response({
+            'total_medicaments': total_medicaments,
+            'alertes_stock': alertes_stock,
+            'ventes_aujourdhui': ventes_aujourdhui,
+            'chiffre_affaire_aujourdhui': f'{chiffre_affaire:.2f}',
+        })
+
     @action(detail=True, methods=['post'], url_path='annuler')
     def annuler(self, request, pk=None):
         """

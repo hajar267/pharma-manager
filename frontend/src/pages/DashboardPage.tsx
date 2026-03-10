@@ -1,83 +1,166 @@
 import React from 'react';
 import { useDashboard } from '../hooks/useDashboard';
-import { Package, AlertTriangle, ShoppingCart, TrendingUp } from 'lucide-react';
+import { Package, AlertTriangle, ShoppingCart, TrendingUp, ArrowUpRight } from 'lucide-react';
+
+const card = (
+  title: string,
+  value: string | number,
+  sub: string,
+  icon: React.ReactNode,
+  accent: string,
+  alert = false,
+) => (
+  <div
+    key={title}
+    style={{
+      background: 'white',
+      borderRadius: '16px',
+      padding: '24px',
+      boxShadow: alert ? `0 0 0 2px #f59e0b, 0 4px 20px rgba(245,158,11,0.12)` : '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)',
+      display: 'flex',
+      flexDirection: 'column' as const,
+      gap: '16px',
+    }}
+  >
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <div
+        style={{
+          width: '44px', height: '44px', borderRadius: '12px',
+          background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}
+      >
+        {icon}
+      </div>
+      {alert && (
+        <span style={{
+          fontSize: '11px', fontWeight: 700, color: '#d97706',
+          background: '#fef3c7', padding: '3px 8px', borderRadius: '20px',
+        }}>
+          ALERTE
+        </span>
+      )}
+    </div>
+    <div>
+      <div style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>{value}</div>
+      <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>{title}</div>
+    </div>
+    <div style={{ fontSize: '12px', color: '#94a3b8', borderTop: '1px solid #f1f5f9', paddingTop: '12px' }}>
+      {sub}
+    </div>
+  </div>
+);
 
 const DashboardPage: React.FC = () => {
   const { data: stats, isLoading, isError } = useDashboard();
 
   if (isLoading) {
-    return <div className="animate-pulse space-y-4">
-      <div className="h-8 bg-slate-200 w-1/4 rounded"></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-slate-200 rounded"></div>)}
+    return (
+      <div>
+        <div style={{ height: '32px', background: '#e2e8f0', borderRadius: '8px', width: '200px', marginBottom: '24px' }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} style={{ height: '160px', background: '#e2e8f0', borderRadius: '16px', animation: 'pulse 1.5s infinite' }} />
+          ))}
+        </div>
       </div>
-    </div>;
+    );
   }
 
   if (isError) {
-    return <div className="text-red-500">Erreur lors du chargement des statistiques.</div>;
+    return (
+      <div style={{ padding: '16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', color: '#dc2626' }}>
+        Erreur lors du chargement des statistiques.
+      </div>
+    );
   }
 
-  const statCards = [
-    {
-      title: 'Médicaments',
-      value: stats?.total_medicaments || 0,
-      icon: <Package className="w-6 h-6 text-blue-500" />,
-      description: 'Total en catalogue'
-    },
-    {
-      title: 'Alertes Stock',
-      value: stats?.alertes_stock || 0,
-      icon: <AlertTriangle className="w-6 h-6 text-amber-500" />,
-      description: 'Stock critique',
-      alert: (stats?.alertes_stock || 0) > 0
-    },
-    {
-      title: 'Ventes du jour',
-      value: stats?.ventes_aujourdhui || 0,
-      icon: <ShoppingCart className="w-6 h-6 text-green-500" />,
-      description: 'Commandes traitées'
-    },
-    {
-      title: 'Chiffre d\'affaire',
-      value: `${stats?.chiffre_affaire_aujourdhui || '0.00'} €`,
-      icon: <TrendingUp className="w-6 h-6 text-purple-500" />,
-      description: 'Total aujourd\'hui'
-    }
-  ];
-
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Tableau de bord</h1>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((card, idx) => (
-          <div 
-            key={idx} 
-            className={`p-6 bg-white dark:bg-slate-900 rounded-lg shadow-sm border ${card.alert ? 'border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-slate-800'}`}
-          >
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{card.title}</p>
-                <h3 className="text-2xl font-bold mt-1">{card.value}</h3>
-              </div>
-              <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg">
-                {card.icon}
-              </div>
-            </div>
-            <p className="text-xs text-slate-400 mt-4">{card.description}</p>
-          </div>
-        ))}
+    <div>
+      {/* Header */}
+      <div style={{ marginBottom: '32px' }}>
+        <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+          Tableau de bord
+        </h1>
+        <p style={{ color: '#64748b', margin: '4px 0 0', fontSize: '14px' }}>
+          Vue d'ensemble de votre pharmacie
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
-        <div className="p-6 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-          <h3 className="font-bold mb-4">Ventes récentes</h3>
-          <p className="text-sm text-slate-500 italic">Graphique ou liste simplifiée à venir...</p>
+      {/* Stat cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginBottom: '32px' }}>
+        {card(
+          'Médicaments',
+          stats?.total_medicaments || 0,
+          'Total en catalogue',
+          <Package size={22} color="#3b82f6" />,
+          '#eff6ff',
+        )}
+        {card(
+          'Alertes Stock',
+          stats?.alertes_stock || 0,
+          'Produits en stock critique',
+          <AlertTriangle size={22} color="#d97706" />,
+          '#fef3c7',
+          (stats?.alertes_stock || 0) > 0,
+        )}
+        {card(
+          'Ventes du jour',
+          stats?.ventes_aujourdhui || 0,
+          'Transactions traitées',
+          <ShoppingCart size={22} color="#10b981" />,
+          '#ecfdf5',
+        )}
+        {card(
+          "Chiffre d'affaire",
+          `${stats?.chiffre_affaire_aujourdhui || '0.00'} €`,
+          "Recettes d'aujourd'hui",
+          <TrendingUp size={22} color="#8b5cf6" />,
+          '#f5f3ff',
+        )}
+      </div>
+
+      {/* Lower panels */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+        <div style={{
+          background: 'white', borderRadius: '16px', padding: '24px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <h3 style={{ fontWeight: 700, fontSize: '15px', color: '#0f172a', margin: 0 }}>Ventes récentes</h3>
+            <a href="/ventes" style={{
+              display: 'flex', alignItems: 'center', gap: '4px',
+              fontSize: '12px', color: '#6366f1', textDecoration: 'none', fontWeight: 600,
+            }}>
+              Voir tout <ArrowUpRight size={13} />
+            </a>
+          </div>
+          <div style={{
+            textAlign: 'center', padding: '32px 0', color: '#94a3b8', fontSize: '13px',
+            border: '2px dashed #e2e8f0', borderRadius: '10px',
+          }}>
+            Les ventes du jour apparaîtront ici.
+          </div>
         </div>
-        <div className="p-6 bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-          <h3 className="font-bold mb-4">Top médicaments</h3>
-          <p className="text-sm text-slate-500 italic">Analyse des ventes à venir...</p>
+
+        <div style={{
+          background: 'white', borderRadius: '16px', padding: '24px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)',
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <h3 style={{ fontWeight: 700, fontSize: '15px', color: '#0f172a', margin: 0 }}>Top médicaments</h3>
+            <a href="/medicaments" style={{
+              display: 'flex', alignItems: 'center', gap: '4px',
+              fontSize: '12px', color: '#6366f1', textDecoration: 'none', fontWeight: 600,
+            }}>
+              Catalogue <ArrowUpRight size={13} />
+            </a>
+          </div>
+          <div style={{
+            textAlign: 'center', padding: '32px 0', color: '#94a3b8', fontSize: '13px',
+            border: '2px dashed #e2e8f0', borderRadius: '10px',
+          }}>
+            Analyse des ventes à venir.
+          </div>
         </div>
       </div>
     </div>

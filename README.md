@@ -8,7 +8,8 @@ Application de gestion de pharmacie — Développé dans le cadre du test techni
 - **Auth** : JWT via `djangorestframework-simplejwt`
 - **Docs API** : Swagger UI + ReDoc via `drf-spectacular`
 - **Filtres** : `django-filter` + SearchFilter + OrderingFilter
-- **Frontend** : React + TypeScript (Vite) — à venir
+- **Frontend** : React 18 + TypeScript + Vite + Tailwind CSS + TanStack Query (React Query)
+- **UI Components** : Lucide React (Icons) + Custom Tailwind Components (inspiré par shadcn/ui)
 - **Conteneurisation** : Docker + Docker Compose
 
 ## Démarrage rapide avec Docker
@@ -24,9 +25,11 @@ docker-compose up --build
 docker-compose exec backend python manage.py createsuperuser
 ```
 
-L'API sera disponible sur `http://localhost:8000`.
+L'API sera disponible sur `http://localhost:8000` et le frontend sur `http://localhost:5173`.
 
 ## Démarrage local (sans Docker)
+
+### Backend
 
 ```bash
 cd backend
@@ -47,7 +50,15 @@ DJANGO_SETTINGS_MODULE=config.settings.local python manage.py createsuperuser
 DJANGO_SETTINGS_MODULE=config.settings.local python manage.py runserver
 ```
 
-## Lancer les tests
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## Lancer les tests (Backend)
 
 ```bash
 cd backend

@@ -21,7 +21,7 @@ export interface Medicament {
   nom: string;
   dci: string;
   categorie: number | Categorie;
-  categorie_detail?: Categorie;
+  categorie_nom?: string;
   forme: FormeChoice;
   dosage: string;
   prix_achat: string;

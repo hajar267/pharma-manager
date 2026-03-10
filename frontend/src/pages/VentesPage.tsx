@@ -1,73 +1,147 @@
 import React, { useState } from 'react';
 import { useVentes } from '../hooks/useVentes';
-import { ShoppingCart, Search, FileText, ChevronRight, Ban } from 'lucide-react';
+import { ShoppingCart, FileText, Ban, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
+import { Link } from 'react-router-dom';
+import NouvelleVenteForm from '../components/ventes/NouvelleVenteForm';
+
+const statusStyle = (statut: string): React.CSSProperties => {
+  if (statut === 'COMPLETEE') return { color: '#059669', background: '#d1fae5' };
+  if (statut === 'ANNULEE') return { color: '#dc2626', background: '#fee2e2' };
+  return { color: '#d97706', background: '#fef3c7' };
+};
 
 const VentesPage: React.FC = () => {
   const [params, setParams] = useState({ page: 1 });
-  const { data, isLoading, isError, cancelVente } = useVentes(params);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const { data, isLoading, isError, cancelVente, createVente, isCreating } = useVentes(params);
 
   const handleCancel = async (id: number) => {
-    if (window.confirm('Voulez-vous vraiment annuler cette vente ? Le stock sera restauré.')) {
+    if (window.confirm('Annuler cette vente ? Le stock sera restauré.')) {
       await cancelVente(id);
     }
   };
 
-  if (isError) return <div className="text-red-500">Erreur lors du chargement des ventes.</div>;
+  const handleCreateVente = async (formData: any) => {
+    try {
+      await createVente(formData);
+      setIsFormOpen(false);
+    } catch (err: any) {
+      alert(err.response?.data?.detail || 'Erreur lors de la création de la vente');
+    }
+  };
+
+  if (isError) return (
+    <div style={{ padding: '16px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '12px', color: '#dc2626' }}>
+      Erreur lors du chargement des ventes.
+    </div>
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Historique des Ventes</h1>
-        <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
-          <ShoppingCart className="w-4 h-4" /> Nouvelle Vente
+    <div>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
+        <div>
+          <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <ShoppingCart size={24} color="#10b981" /> Ventes
+          </h1>
+          <p style={{ color: '#64748b', margin: '4px 0 0', fontSize: '14px' }}>
+            {data?.count ?? '…'} vente{(data?.count ?? 0) !== 1 ? 's' : ''} au total
+          </p>
+        </div>
+        <button
+          onClick={() => setIsFormOpen(true)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '7px', padding: '10px 20px',
+            borderRadius: '10px', background: 'linear-gradient(135deg, #10b981, #059669)',
+            color: 'white', border: 'none', fontSize: '13px', fontWeight: 700, cursor: 'pointer',
+            boxShadow: '0 4px 12px rgba(16,185,129,0.35)',
+          }}
+        >
+          <Plus size={15} /> Nouvelle Vente
         </button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs font-medium">
-              <tr>
-                <th className="px-6 py-3">Référence</th>
-                <th className="px-6 py-3">Date</th>
-                <th className="px-6 py-3 text-right">Articles</th>
-                <th className="px-6 py-3 text-right">Total</th>
-                <th className="px-6 py-3 text-center">Statut</th>
-                <th className="px-6 py-3 text-right">Actions</th>
+      {/* Table */}
+      <div style={{ background: 'white', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04)' }}>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                {['Référence', 'Date', 'Articles', 'Total TTC', 'Statut', 'Actions'].map((h, i) => (
+                  <th key={h} style={{
+                    padding: '12px 20px',
+                    textAlign: i >= 2 && i <= 3 ? 'right' : i === 4 ? 'center' : i === 5 ? 'right' : 'left',
+                    fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em',
+                  }}>{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody>
               {isLoading ? (
                 [1, 2, 3, 4, 5].map(i => (
-                  <tr key={i} className="animate-pulse">
-                    <td colSpan={6} className="px-6 py-4 h-12 bg-slate-50/50 dark:bg-slate-900/50"></td>
+                  <tr key={i}>
+                    <td colSpan={6} style={{ padding: '16px 20px' }}>
+                      <div style={{ height: '20px', background: '#f1f5f9', borderRadius: '6px' }} />
+                    </td>
                   </tr>
                 ))
-              ) : data?.results.map((vente) => (
-                <tr key={vente.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="px-6 py-4 font-mono font-medium">{vente.reference}</td>
-                  <td className="px-6 py-4">{format(new Date(vente.date_vente), 'dd/MM/yyyy HH:mm')}</td>
-                  <td className="px-6 py-4 text-right">{vente.lignes.length}</td>
-                  <td className="px-6 py-4 text-right font-bold">{vente.total_ttc} €</td>
-                  <td className="px-6 py-4 text-center">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${
-                      vente.statut === 'COMPLETEE' ? 'bg-green-100 text-green-700' : 
-                      vente.statut === 'ANNULEE' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                    }`}>
+              ) : data?.results.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '48px', textAlign: 'center', color: '#94a3b8', fontSize: '14px' }}>
+                    Aucune vente enregistrée.
+                  </td>
+                </tr>
+              ) : data?.results.map((vente, idx) => (
+                <tr
+                  key={vente.id}
+                  style={{
+                    borderBottom: '1px solid #f1f5f9',
+                    background: idx % 2 === 0 ? 'white' : '#fafafa',
+                    transition: 'background 0.1s',
+                  }}
+                  onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = '#f0fdf4'}
+                  onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = idx % 2 === 0 ? 'white' : '#fafafa'}
+                >
+                  <td style={{ padding: '14px 20px' }}>
+                    <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>
+                      {vente.reference}
+                    </span>
+                  </td>
+                  <td style={{ padding: '14px 20px', color: '#374151', fontSize: '13px' }}>
+                    {format(new Date(vente.date_vente), 'dd/MM/yyyy HH:mm')}
+                  </td>
+                  <td style={{ padding: '14px 20px', textAlign: 'right', color: '#374151', fontSize: '13px' }}>
+                    {vente.lignes.length} article{vente.lignes.length !== 1 ? 's' : ''}
+                  </td>
+                  <td style={{ padding: '14px 20px', textAlign: 'right', fontWeight: 800, fontSize: '15px', color: '#0f172a' }}>
+                    {vente.total_ttc} €
+                  </td>
+                  <td style={{ padding: '14px 20px', textAlign: 'center' }}>
+                    <span style={{
+                      ...statusStyle(vente.statut),
+                      display: 'inline-flex', alignItems: 'center',
+                      padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 700,
+                    }}>
                       {vente.statut}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <div className="flex justify-end gap-2">
-                      <button className="p-1 hover:text-blue-600" title="Voir détails"><FileText className="w-4 h-4" /></button>
+                  <td style={{ padding: '14px 20px', textAlign: 'right' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
+                      <Link
+                        to={`/ventes/${vente.id}`}
+                        style={{ padding: '6px', borderRadius: '6px', background: '#eff6ff', color: '#3b82f6', display: 'flex', alignItems: 'center' }}
+                        title="Voir détails"
+                      >
+                        <FileText size={14} />
+                      </Link>
                       {vente.statut === 'COMPLETEE' && (
-                        <button 
-                          onClick={() => handleCancel(vente.id)} 
-                          className="p-1 hover:text-red-600" 
-                          title="Annuler la vente"
+                        <button
+                          onClick={() => handleCancel(vente.id)}
+                          style={{ padding: '6px', borderRadius: '6px', border: 'none', background: '#fef2f2', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                          title="Annuler"
                         >
-                          <Ban className="w-4 h-4" />
+                          <Ban size={14} />
                         </button>
                       )}
                     </div>
@@ -77,30 +151,43 @@ const VentesPage: React.FC = () => {
             </tbody>
           </table>
         </div>
-        
+
         {data && data.total_pages > 1 && (
-          <div className="px-6 py-4 flex justify-between items-center border-t border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500">Total: {data.count} ventes</span>
-            <div className="flex gap-2">
-              <button 
+          <div style={{
+            padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            borderTop: '1px solid #e2e8f0', background: '#f8fafc',
+          }}>
+            <span style={{ color: '#64748b', fontSize: '13px' }}>{data.count} ventes</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button
                 disabled={!data.previous}
                 onClick={() => setParams(p => ({ ...p, page: p.page - 1 }))}
-                className="px-3 py-1 border border-slate-200 rounded disabled:opacity-50"
+                style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'white', cursor: data.previous ? 'pointer' : 'not-allowed', opacity: data.previous ? 1 : 0.4, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}
               >
-                Précédent
+                <ChevronLeft size={14} /> Préc.
               </button>
-              <span className="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded">{data.current_page} / {data.total_pages}</span>
-              <button 
+              <span style={{ fontSize: '13px', color: '#374151', fontWeight: 600 }}>
+                {data.current_page} / {data.total_pages}
+              </span>
+              <button
                 disabled={!data.next}
                 onClick={() => setParams(p => ({ ...p, page: p.page + 1 }))}
-                className="px-3 py-1 border border-slate-200 rounded disabled:opacity-50"
+                style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #e2e8f0', background: 'white', cursor: data.next ? 'pointer' : 'not-allowed', opacity: data.next ? 1 : 0.4, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}
               >
-                Suivant
+                Suiv. <ChevronRight size={14} />
               </button>
             </div>
           </div>
         )}
       </div>
+
+      {isFormOpen && (
+        <NouvelleVenteForm
+          onSubmit={handleCreateVente}
+          onClose={() => setIsFormOpen(false)}
+          isLoading={isCreating}
+        />
+      )}
     </div>
   );
 };

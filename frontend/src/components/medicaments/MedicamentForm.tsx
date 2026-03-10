@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Medicament, Categorie, FormeChoice } from '../../types';
+import { Medicament, FormeChoice } from '../../types';
 import { useCategories } from '../../hooks/useMedicaments';
 import { X } from 'lucide-react';
 
@@ -20,12 +20,33 @@ const FORME_CHOICES: { value: FormeChoice; label: string }[] = [
   { value: 'autre', label: 'Autre' },
 ];
 
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '9px 12px',
+  borderRadius: '8px',
+  border: '1.5px solid #e2e8f0',
+  fontSize: '13px',
+  outline: 'none',
+  boxSizing: 'border-box',
+  fontFamily: 'inherit',
+  background: 'white',
+  color: '#0f172a',
+};
+
+const labelStyle: React.CSSProperties = {
+  display: 'block',
+  fontSize: '12px',
+  fontWeight: 600,
+  color: '#374151',
+  marginBottom: '5px',
+};
+
 const MedicamentForm: React.FC<MedicamentFormProps> = ({ medicament, onSubmit, onClose, isLoading }) => {
   const { data: categories } = useCategories();
   const [formData, setFormData] = useState<Partial<Medicament>>({
     nom: '',
     dci: '',
-    categorie: '',
+    categorie: '' as any,
     forme: 'comprime',
     dosage: '',
     prix_achat: '0.00',
@@ -49,7 +70,7 @@ const MedicamentForm: React.FC<MedicamentFormProps> = ({ medicament, onSubmit, o
     const { name, value, type } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
+      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
     }));
   };
 
@@ -59,116 +80,114 @@ const MedicamentForm: React.FC<MedicamentFormProps> = ({ medicament, onSubmit, o
     onClose();
   };
 
+  const field = (label: string, input: React.ReactNode) => (
+    <div>
+      <label style={labelStyle}>{label}</label>
+      {input}
+    </div>
+  );
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white dark:bg-slate-900 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center p-6 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-xl font-bold">{medicament ? 'Modifier le médicament' : 'Ajouter un médicament'}</h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
-            <X className="w-5 h-5" />
+    <div style={{
+      position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px',
+    }}>
+      <div style={{
+        background: 'white', borderRadius: '20px', width: '100%', maxWidth: '680px',
+        maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
+      }}>
+        {/* Header */}
+        <div style={{
+          padding: '20px 24px', borderBottom: '1px solid #f1f5f9',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0,
+        }}>
+          <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+            {medicament ? 'Modifier le médicament' : 'Ajouter un médicament'}
+          </h2>
+          <button
+            onClick={onClose}
+            style={{ padding: '6px', borderRadius: '8px', border: 'none', background: '#f1f5f9', cursor: 'pointer', color: '#64748b' }}
+          >
+            <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Nom commercial *</label>
-              <input 
-                name="nom" required value={formData.nom} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">DCI (Dénomination Commune)</label>
-              <input 
-                name="dci" value={formData.dci} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Catégorie *</label>
-              <select 
-                name="categorie" required value={formData.categorie} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              >
+        {/* Body */}
+        <form onSubmit={handleSubmit} style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            {field('Nom commercial *',
+              <input name="nom" required value={formData.nom || ''} onChange={handleChange} placeholder="ex: Amoxicilline" style={inputStyle} />
+            )}
+            {field('DCI',
+              <input name="dci" value={formData.dci || ''} onChange={handleChange} placeholder="ex: Amoxicilline trihydrate" style={inputStyle} />
+            )}
+            {field('Catégorie *',
+              <select name="categorie" required value={String(formData.categorie ?? '')} onChange={handleChange} style={inputStyle}>
                 <option value="">Sélectionner une catégorie</option>
                 {categories?.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
               </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Forme *</label>
-              <select 
-                name="forme" required value={formData.forme} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              >
+            )}
+            {field('Forme *',
+              <select name="forme" required value={formData.forme || 'comprime'} onChange={handleChange} style={inputStyle}>
                 {FORME_CHOICES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Dosage *</label>
-              <input 
-                name="dosage" required value={formData.dosage} onChange={handleChange} placeholder="ex: 500mg"
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Date d'expiration *</label>
-              <input 
-                name="date_expiration" type="date" required value={formData.date_expiration} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Prix d'achat (€)</label>
-              <input 
-                name="prix_achat" type="number" step="0.01" value={formData.prix_achat} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Prix de vente (€)</label>
-              <input 
-                name="prix_vente" type="number" step="0.01" value={formData.prix_vente} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Stock actuel</label>
-              <input 
-                name="stock_actuel" type="number" value={formData.stock_actuel} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Stock minimum (Alerte)</label>
-              <input 
-                name="stock_minimum" type="number" value={formData.stock_minimum} onChange={handleChange}
-                className="w-full px-3 py-2 border rounded-md dark:bg-slate-800 dark:border-slate-700"
-              />
-            </div>
+            )}
+            {field('Dosage *',
+              <input name="dosage" required value={formData.dosage || ''} onChange={handleChange} placeholder="ex: 500mg" style={inputStyle} />
+            )}
+            {field("Date d'expiration *",
+              <input name="date_expiration" type="date" required value={formData.date_expiration || ''} onChange={handleChange} style={inputStyle} />
+            )}
+            {field("Prix d'achat (€)",
+              <input name="prix_achat" type="number" step="0.01" min="0" value={formData.prix_achat || ''} onChange={handleChange} style={inputStyle} />
+            )}
+            {field('Prix de vente (€)',
+              <input name="prix_vente" type="number" step="0.01" min="0" value={formData.prix_vente || ''} onChange={handleChange} style={inputStyle} />
+            )}
+            {field('Stock actuel',
+              <input name="stock_actuel" type="number" min="0" value={formData.stock_actuel ?? 0} onChange={handleChange} style={inputStyle} />
+            )}
+            {field('Stock minimum (seuil alerte)',
+              <input name="stock_minimum" type="number" min="0" value={formData.stock_minimum ?? 10} onChange={handleChange} style={inputStyle} />
+            )}
           </div>
 
-          <div className="flex items-center gap-2 py-2">
-            <input 
-              name="ordonnance_requise" type="checkbox" checked={formData.ordonnance_requise} onChange={handleChange}
-              className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
-              id="ordonnance"
+          {/* Ordonnance checkbox */}
+          <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', userSelect: 'none' }}>
+            <input
+              name="ordonnance_requise"
+              type="checkbox"
+              checked={!!formData.ordonnance_requise}
+              onChange={handleChange}
+              style={{ width: '16px', height: '16px', accentColor: '#6366f1', cursor: 'pointer' }}
             />
-            <label htmlFor="ordonnance" className="text-sm font-medium">Ordonnance requise</label>
-          </div>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: '#374151' }}>Ordonnance requise</span>
+          </label>
 
-          <div className="flex justify-end gap-3 pt-6 border-t border-slate-200 dark:border-slate-800">
-            <button 
-              type="button" onClick={onClose}
-              className="px-4 py-2 border border-slate-200 rounded-md hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-900"
+          {/* Footer buttons */}
+          <div style={{
+            display: 'flex', justifyContent: 'flex-end', gap: '10px',
+            paddingTop: '16px', borderTop: '1px solid #f1f5f9',
+          }}>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{ padding: '9px 18px', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: 'white', fontSize: '13px', fontWeight: 600, cursor: 'pointer', color: '#374151' }}
             >
               Annuler
             </button>
-            <button 
-              type="submit" disabled={isLoading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+            <button
+              type="submit"
+              disabled={isLoading}
+              style={{
+                padding: '9px 20px', borderRadius: '8px',
+                background: isLoading ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #6366f1)',
+                color: 'white', border: 'none', fontSize: '13px', fontWeight: 700,
+                cursor: isLoading ? 'not-allowed' : 'pointer',
+              }}
             >
-              {isLoading ? 'Enregistrement...' : 'Enregistrer'}
+              {isLoading ? 'Enregistrement...' : (medicament ? 'Enregistrer' : 'Créer')}
             </button>
           </div>
         </form>

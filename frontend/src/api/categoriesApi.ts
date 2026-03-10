@@ -1,10 +1,10 @@
 import api from './axiosConfig';
-import { Categorie } from '../types';
+import { Categorie, PaginatedResponse } from '../types';
 
 export const categoriesApi = {
   getAll: async () => {
-    const response = await api.get<Categorie[]>('categories/');
-    return response.data;
+    const response = await api.get<PaginatedResponse<Categorie>>('categories/');
+    return response.data.results;
   },
   
   getById: async (id: number) => {
